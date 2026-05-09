@@ -71,14 +71,22 @@ function init() {
   });
 
   initHero();
-  initGallery();
+
+  const deferred = () => {
+    initGallery();
+    initSectionReveal();
+  };
+
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(deferred, { timeout: 1500 });
+  } else {
+    setTimeout(deferred, 500);
+  }
 
   ScrollTrigger.batch('[data-section]', {
     onEnter: (batch) =>
       batch.forEach((section) => section.classList.add('is-visible')),
   });
-
-  setTimeout(() => initSectionReveal(), 100);
 
   window.addEventListener('beforeunload', () => {
     lenis.destroy();
